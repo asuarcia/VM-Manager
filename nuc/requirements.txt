@@ -1,0 +1,2 @@
+# NUC side — standard library only, no pip packages required.
+# Python 3.10+ required (uses built-in pathlib, subprocess, json, argparse).
