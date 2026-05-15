@@ -22,6 +22,33 @@ Windows PC (GUI)  ──[SSH / Paramiko]──►  Ubuntu NUC  ──[vmrun]─�
 
 ---
 
+## SSH Key Setup (do this first)
+
+If you don't already have an SSH key pair, generate one on your **Windows PC**:
+
+```powershell
+ssh-keygen -t ed25519 -C "vm-manager"
+# Accept the default path (C:\Users\you\.ssh\id_ed25519)
+# Passphrase is optional but recommended
+```
+
+Then copy the public key to the NUC (do this once):
+
+```powershell
+# From Windows PowerShell:
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh YOUR_USERNAME@NUC_IP "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Or manually: open `C:\Users\you\.ssh\id_ed25519.pub`, copy the contents, paste them into `~/.ssh/authorized_keys` on the NUC.
+
+Test it works before proceeding:
+```powershell
+ssh -i $env:USERPROFILE\.ssh\id_ed25519 YOUR_USERNAME@NUC_IP
+# Should log in without a password prompt
+```
+
+---
+
 ## NUC Setup (run once)
 
 ```bash
