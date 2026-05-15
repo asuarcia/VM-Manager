@@ -13,7 +13,11 @@ Windows PC (GUI)  ──[SSH / Paramiko]──►  Ubuntu NUC  ──[vmrun]─�
 ### NUC (Ubuntu)
 - VMware Workstation installed (`vmrun` available in PATH)
 - Python 3.10+
-- SSH server running (`sudo systemctl enable --now ssh`)
+- SSH server installed and running:
+  ```bash
+  sudo apt install openssh-server
+  sudo systemctl enable --now ssh
+  ```
 - Your Windows PC's SSH **public key** in `~/.ssh/authorized_keys`
 
 ### Windows Host
