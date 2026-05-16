@@ -150,6 +150,28 @@ def create_vm(
         shutil.rmtree(str(vm_dir))
         return {"error": f"Failed to update VMX config: {e}"}
 
+    # Resize the VMDK to the requested disk size
+    vmdk_files = list(vm_dir.glob("*.vmdk"))
+    # Flat/extent files contain the actual data; the descriptor is the small one
+    descriptor_vmdks = [v for v in vmdk_files if not v.stem.endswith("-flat")]
+    if descriptor_vmdks:
+        vmdk_path = descriptor_vmdks[0]
+        vdiskmanager = config.get("vdiskmanager_path", "vmware-vdiskmanager")
+        try:
+            result = subprocess.run(
+                [vdiskmanager, "-x", f"{disk}GB", str(vmdk_path)],
+                capture_output=True, text=True, timeout=300
+            )
+            if result.returncode != 0:
+                shutil.rmtree(str(vm_dir))
+                return {"error": f"Disk resize failed: {result.stderr.strip()}"}
+        except FileNotFoundError:
+            shutil.rmtree(str(vm_dir))
+            return {"error": "vmware-vdiskmanager not found — ensure VMware Workstation is installed"}
+        except subprocess.TimeoutExpired:
+            shutil.rmtree(str(vm_dir))
+            return {"error": "Disk resize timed out"}
+
     stdout, stderr, rc = _run_vmrun(config["vmrun_path"], "register", str(new_vmx))
     if rc != 0:
         shutil.rmtree(str(vm_dir))

@@ -145,7 +145,7 @@ Fields:
 | `template`| Base OS: `ubuntu`, `fedora`, `windows`       |
 | `cpu`     | vCPU count                                   |
 | `ram`     | RAM in MB                                    |
-| `disk`    | Disk size in GB (informational — determined by template VMDK) |
+| `disk`    | Disk size in GB — VMDK is resized to this value during creation |
 | `network` | `nat` or `bridged`                           |
 
 ### Network modes
